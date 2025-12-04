@@ -1,6 +1,7 @@
 import { Router, Request, Response } from "express";
 import { RoomService } from "./service";
 import { CreateRoomSchema } from "./service";
+import { toRoomDto } from "./dto";
 
 export function createRoomRouter(service: RoomService) {
   const router = Router();
@@ -30,7 +31,7 @@ export function createRoomRouter(service: RoomService) {
     try {
       const input = CreateRoomSchema.parse(req.body);
       const room = await service.createRoom(input);
-      res.status(201).json(room);
+      res.status(201).json({ room: toRoomDto(room) });
     } catch (err) {
       if (err instanceof Error && "issues" in err) {
         return res.status(400).json({ error: "Invalid input", details: err });
@@ -45,7 +46,7 @@ export function createRoomRouter(service: RoomService) {
   router.get("/:id", async (req: Request, res: Response) => {
     try {
       const room = await service.getRoomById(req.params.id);
-      res.json(room);
+      res.json({ room: toRoomDto(room) });
     } catch (err) {
       return handleServiceError(res, err);
     }
@@ -57,7 +58,7 @@ export function createRoomRouter(service: RoomService) {
   router.get("/code/:code", async (req: Request, res: Response) => {
     try {
       const room = await service.getRoomByCode(req.params.code);
-      res.json(room);
+      res.json({ room: toRoomDto(room) });
     } catch (err) {
       return handleServiceError(res, err);
     }
@@ -69,7 +70,7 @@ export function createRoomRouter(service: RoomService) {
   router.post("/:id/deactivate", async (req: Request, res: Response) => {
     try {
       const room = await service.deactivateRoom(req.params.id);
-      res.json(room);
+      res.json({ room: toRoomDto(room) });
     } catch (err) {
       return handleServiceError(res, err);
     }

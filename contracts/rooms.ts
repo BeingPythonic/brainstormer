@@ -1,17 +1,24 @@
 // Shared contracts for the Room feature.
+// Aligns with the current backend Room persistence model and routes.
 
 export interface Room {
     id: string;
     code: string;
-    title?: string;
-    createdAt: string;
-    updatedAt: string;
+    name?: string | null;
+    description?: string | null;
+    ownerId?: string | null;
+    isActive: boolean;
+    createdAt: string;      // ISO string
+    expiresAt?: string | null; // ISO string if provided
 }
 
 export type RoomCode = string;
 
 export interface CreateRoomRequest {
-    title?: string;
+    name?: string;
+    description?: string;
+    ownerId?: string;
+    expiresAt?: string; // ISO string
 }
 
 export interface CreateRoomResponse {
@@ -24,7 +31,7 @@ export interface JoinRoomRequest {
 
 export interface JoinRoomResponse {
     room: Room;
-    identity: string;
+    identity?: string; // placeholder until identity assignment is implemented
 }
 
 export interface GetRoomResponse {

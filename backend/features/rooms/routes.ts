@@ -1,6 +1,6 @@
 import { Router, Request, Response } from "express";
+import { ZodError } from "zod";
 import { RoomService } from "./service";
-import { CreateRoomSchema } from "./service";
 import { toRoomDto } from "./dto";
 
 export function createRoomRouter(service: RoomService) {
@@ -10,6 +10,10 @@ export function createRoomRouter(service: RoomService) {
   // Helper to translate service errors to HTTP responses
   //
   function handleServiceError(res: Response, err: unknown) {
+    if (err instanceof ZodError) {
+      return res.status(400).json({ error: "Invalid input", details: err.errors });
+    }
+
     if (typeof err === "object" && err !== null && "code" in err) {
       const e = err as any;
       switch (e.code) {
@@ -29,13 +33,9 @@ export function createRoomRouter(service: RoomService) {
   //
   router.post("/", async (req: Request, res: Response) => {
     try {
-      const input = CreateRoomSchema.parse(req.body);
-      const room = await service.createRoom(input);
+      const room = await service.createRoom(req.body);
       res.status(201).json({ room: toRoomDto(room) });
     } catch (err) {
-      if (err instanceof Error && "issues" in err) {
-        return res.status(400).json({ error: "Invalid input", details: err });
-      }
       return handleServiceError(res, err);
     }
   });

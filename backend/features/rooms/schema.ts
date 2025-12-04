@@ -27,3 +27,5 @@ export const rooms = pgTable("rooms", {
   expiresAt: timestamp("expires_at", { withTimezone: true })
 });
 
+// Export as schema object for typed database wiring.
+export const schema = { rooms };

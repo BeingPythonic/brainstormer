@@ -5,14 +5,22 @@ import type { RoomRepository } from "./repository";
 // Validation schemas
 //
 export const CreateRoomSchema = z.object({
-  name: z.string().min(1).max(100).optional(),
-  description: z.string().max(500).optional(),
+  name: z.string().trim().min(1).max(100).optional(),
+  description: z.string().trim().max(500).optional(),
   ownerId: z.string().uuid().optional(),
-  expiresAt: z.date().optional()
+  expiresAt: z.coerce.date().optional()
 });
 
 export type CreateRoomInput = z.infer<typeof CreateRoomSchema>;
 
+const RoomIdSchema = z.string().uuid();
+const RoomCodeSchema = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .min(6)
+  .max(12)
+  .regex(/^[A-Z0-9]+$/);
 
 export class RoomService {
   constructor(private readonly repo: RoomRepository) {}
@@ -29,7 +37,8 @@ export class RoomService {
   // Get room by ID
   //
   async getRoomById(id: string) {
-    const room = await this.repo.findById(id);
+    const roomId = RoomIdSchema.parse(id);
+    const room = await this.repo.findById(roomId);
     if (!room) {
       const err = new Error("Room not found");
       (err as any).code = "ROOM_NOT_FOUND";
@@ -42,7 +51,8 @@ export class RoomService {
   // Get room by join code
   //
   async getRoomByCode(code: string) {
-    const room = await this.repo.findByCode(code);
+    const roomCode = RoomCodeSchema.parse(code);
+    const room = await this.repo.findByCode(roomCode);
     if (!room) {
       const err = new Error("Room not found");
       (err as any).code = "ROOM_NOT_FOUND";
@@ -60,7 +70,8 @@ export class RoomService {
   // Deactivate a room
   //
   async deactivateRoom(id: string) {
-    const room = await this.repo.deactivateRoom(id);
+    const roomId = RoomIdSchema.parse(id);
+    const room = await this.repo.deactivateRoom(roomId);
     if (!room) {
       const err = new Error("Room not found");
       (err as any).code = "ROOM_NOT_FOUND";

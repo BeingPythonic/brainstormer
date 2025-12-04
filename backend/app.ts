@@ -1,7 +1,7 @@
 import express from "express";
 import { container } from "./di/container";
 import { registerDependencies } from "./di/registrations";
-import { createRoomsFeature } from "./features/rooms";
+import { createV1Router } from "./routes";
 import type { Db } from "./database";
 
 registerDependencies();
@@ -12,7 +12,7 @@ export function createApp() {
 
   const db = container.resolve<Db>("db");
 
-  app.use("/rooms", createRoomsFeature(db));
+  app.use("/api/v1", createV1Router(db));
 
   return app;
 }

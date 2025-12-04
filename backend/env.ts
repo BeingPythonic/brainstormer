@@ -6,7 +6,7 @@ const EnvSchema = z.object({
   PORT: z
     .string()
     .default("4000")
-    .transform((x) => Number(x)),
+    .transform((x: string) => Number(x)),
 
   DATABASE_URL: z.string().url()
 });
